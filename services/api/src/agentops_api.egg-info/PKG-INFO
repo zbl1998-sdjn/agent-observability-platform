@@ -1,0 +1,13 @@
+Metadata-Version: 2.4
+Name: agentops-api
+Version: 0.1.0
+Summary: FastAPI backend for MCP Agent observability and evaluation
+Requires-Python: >=3.12
+Requires-Dist: alembic>=1.17.0
+Requires-Dist: fastapi>=0.121.0
+Requires-Dist: httpx>=0.28.0
+Requires-Dist: psycopg[binary]>=3.2.0
+Requires-Dist: pydantic>=2.12.0
+Requires-Dist: pydantic-settings>=2.11.0
+Requires-Dist: sqlalchemy>=2.0.44
+Requires-Dist: uvicorn[standard]>=0.38.0
