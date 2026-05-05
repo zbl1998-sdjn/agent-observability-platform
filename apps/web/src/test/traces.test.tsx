@@ -12,7 +12,9 @@ describe("TraceListPage", () => {
     );
 
     expect(await screen.findByText("Refund assistant MCP run")).toBeInTheDocument();
-    expect(screen.getByText("$0.0184")).toBeInTheDocument();
-    expect(screen.getByText("error")).toBeInTheDocument();
+    expect(screen.getAllByText("$0.0184").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("error").length).toBeGreaterThan(0);
+    expect(screen.getByText("Trace 总数")).toBeInTheDocument();
+    expect(screen.getByText("函数调用")).toBeInTheDocument();
   });
 });
