@@ -12,7 +12,7 @@
 
 ```powershell
 Copy-Item .env.example .env
-docker compose up -d postgres
+docker compose -p agentops up -d postgres
 uv run --project services/api alembic -c services/api/alembic.ini upgrade head
 uv run --project services/api uvicorn agentops_api.main:app --app-dir services/api/src --host 127.0.0.1 --port 8000
 pnpm --filter @agentops/web dev

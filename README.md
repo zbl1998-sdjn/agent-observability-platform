@@ -6,7 +6,7 @@ MCP Agent evaluation and observability platform with full trace capture, Functio
 
 ```powershell
 Copy-Item .env.example .env
-docker compose up -d postgres
+docker compose -p agentops up -d postgres
 uv run --project services/api alembic -c services/api/alembic.ini upgrade head
 uv sync --project services/api
 uv run --project services/api pytest services/api/tests
