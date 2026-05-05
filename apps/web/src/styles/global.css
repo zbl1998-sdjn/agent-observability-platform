@@ -369,7 +369,7 @@ tr:hover td {
 
 .trace-workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-columns: minmax(0, 1fr) 300px;
   gap: 16px;
   align-items: start;
 }
@@ -388,7 +388,7 @@ tr:hover td {
 
 .trace-workspace th:nth-child(1),
 .trace-workspace td:nth-child(1) {
-  width: 25%;
+  width: 24%;
 }
 
 .trace-workspace th:nth-child(2),
@@ -398,7 +398,9 @@ tr:hover td {
 
 .trace-workspace th:nth-child(3),
 .trace-workspace td:nth-child(3) {
-  width: 12%;
+  width: 21%;
+  overflow-wrap: normal;
+  white-space: nowrap;
 }
 
 .trace-workspace th:nth-child(4),
@@ -409,19 +411,19 @@ tr:hover td {
 
 .trace-workspace th:nth-child(5),
 .trace-workspace td:nth-child(5) {
-  width: 11%;
+  width: 10%;
   white-space: nowrap;
 }
 
 .trace-workspace th:nth-child(6),
 .trace-workspace td:nth-child(6) {
-  width: 13%;
+  width: 12%;
   white-space: nowrap;
 }
 
 .trace-workspace th:nth-child(7),
 .trace-workspace td:nth-child(7) {
-  width: 18%;
+  width: 12%;
 }
 
 .trace-workspace .status {

@@ -7,6 +7,7 @@ test("console shows traces, language switcher, and eval report", async ({ page }
   await expect(page.getByRole("button", { name: "中文" })).toBeVisible();
   await expect(page.getByRole("button", { name: "EN", exact: true })).toBeVisible();
   await expect(page.getByText("Refund assistant MCP run")).toBeVisible();
+  await expect(page.getByText("deepseek-v4-flash").first()).toBeVisible();
 
   await page.getByRole("button", { name: /Evaluations/ }).click();
   await expect(page.getByText("eval_run_demo_001")).toBeVisible();

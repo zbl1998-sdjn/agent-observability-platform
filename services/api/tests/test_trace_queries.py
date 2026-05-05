@@ -12,6 +12,7 @@ def test_trace_list_returns_demo_traces() -> None:
     body = response.json()
     assert body["items"][0]["name"] == "Refund assistant MCP run"
     assert body["items"][0]["status"] == "error"
+    assert {item["model"] for item in body["items"]} == {"deepseek-v4-flash"}
 
 
 def test_trace_detail_includes_spans_and_tool_calls() -> None:

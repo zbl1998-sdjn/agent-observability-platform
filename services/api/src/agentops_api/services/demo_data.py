@@ -1,3 +1,5 @@
+DEFAULT_DEMO_MODEL = "deepseek-v4-flash"
+
 DEMO_TRACES = [
     {
         "id": "trace_demo_001",
@@ -9,7 +11,7 @@ DEMO_TRACES = [
         "duration_ms": 7020,
         "total_tokens": 1840,
         "total_cost": 0.0184,
-        "model": "gpt-4.1-mini",
+        "model": DEFAULT_DEMO_MODEL,
         "tool_count": 3,
         "error_reason": "tool_result_usage failed",
     },
@@ -23,7 +25,7 @@ DEMO_TRACES = [
         "duration_ms": 4200,
         "total_tokens": 1220,
         "total_cost": 0.0122,
-        "model": "gpt-4.1-mini",
+        "model": DEFAULT_DEMO_MODEL,
         "tool_count": 2,
         "error_reason": None,
     },
@@ -37,7 +39,7 @@ DEMO_TRACES = [
         "duration_ms": 3180,
         "total_tokens": 980,
         "total_cost": 0.0098,
-        "model": "gpt-4.1-nano",
+        "model": DEFAULT_DEMO_MODEL,
         "tool_count": 1,
         "error_reason": None,
     },

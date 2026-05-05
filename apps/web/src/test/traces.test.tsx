@@ -12,6 +12,8 @@ describe("TraceListPage", () => {
     );
 
     expect(await screen.findByText("Refund assistant MCP run")).toBeInTheDocument();
+    expect(screen.getByText("model:deepseek-v4-flash")).toBeInTheDocument();
+    expect(screen.getAllByText("deepseek-v4-flash").length).toBeGreaterThan(0);
     expect(screen.getAllByText("$0.0184").length).toBeGreaterThan(0);
     expect(screen.getAllByText("error").length).toBeGreaterThan(0);
     expect(screen.getByText("Trace 总数")).toBeInTheDocument();
