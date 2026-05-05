@@ -6,7 +6,7 @@ services:
       POSTGRES_PASSWORD: agentops
       POSTGRES_DB: agentops
     ports:
-      - "5432:5432"
+      - "55432:5432"
     volumes:
       - agentops-postgres:/var/lib/postgresql/data
     healthcheck:
