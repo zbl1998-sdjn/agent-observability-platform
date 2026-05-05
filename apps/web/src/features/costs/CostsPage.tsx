@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { getTraces, type TraceRow } from "../../api/client";
 import { useLocale } from "../../i18n/useLocale";
 
@@ -11,6 +10,8 @@ export function CostsPage() {
     void getTraces().then((response) => setTraces(response.items));
   }, []);
 
+  const maxCost = Math.max(...traces.map((trace) => trace.total_cost), 0.001);
+
   return (
     <div className="page-stack">
       <div className="page-heading">
@@ -20,14 +21,17 @@ export function CostsPage() {
         </div>
       </div>
       <section className="panel chart-panel">
-        <ResponsiveContainer width="100%" height={280}>
-          <BarChart data={traces}>
-            <XAxis dataKey="model" tickLine={false} axisLine={false} />
-            <YAxis tickLine={false} axisLine={false} />
-            <Tooltip />
-            <Bar dataKey="total_cost" fill="#0f766e" radius={[6, 6, 0, 0]} />
-          </BarChart>
-        </ResponsiveContainer>
+        <div className="native-chart">
+          {traces.map((trace) => (
+            <div key={trace.id} className="native-chart-row">
+              <span>{trace.model}</span>
+              <div className="native-chart-track">
+                <div style={{ width: `${Math.max((trace.total_cost / maxCost) * 100, 8)}%` }} />
+              </div>
+              <strong>${trace.total_cost.toFixed(4)}</strong>
+            </div>
+          ))}
+        </div>
       </section>
     </div>
   );

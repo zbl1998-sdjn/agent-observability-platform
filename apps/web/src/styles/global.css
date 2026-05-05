@@ -504,6 +504,40 @@ pre {
   padding: 18px;
 }
 
+.native-chart {
+  display: grid;
+  gap: 16px;
+}
+
+.native-chart-row {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr) 76px;
+  gap: 12px;
+  align-items: center;
+  font-size: 14px;
+}
+
+.native-chart-row span {
+  color: var(--muted);
+}
+
+.native-chart-row strong {
+  text-align: right;
+}
+
+.native-chart-track {
+  height: 12px;
+  border-radius: 999px;
+  background: #edf2f6;
+  overflow: hidden;
+}
+
+.native-chart-track div {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
 .loading {
   padding: 18px;
 }

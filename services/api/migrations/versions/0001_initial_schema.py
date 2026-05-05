@@ -5,7 +5,7 @@ Revises:
 Create Date: 2026-05-05 00:00:00.000000
 """
 
-from typing import Sequence
+from collections.abc import Sequence
 
 import sqlalchemy as sa
 from alembic import op
@@ -19,8 +19,18 @@ depends_on: str | Sequence[str] | None = None
 
 def timestamp_columns() -> list[sa.Column]:
     return [
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
-        sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.func.now(),
+            nullable=False,
+        ),
+        sa.Column(
+            "updated_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.func.now(),
+            nullable=False,
+        ),
     ]
 
 
@@ -55,7 +65,12 @@ def upgrade() -> None:
         sa.ForeignKeyConstraint(["project_id"], ["projects.id"], ondelete="CASCADE"),
         sa.PrimaryKeyConstraint("id"),
     )
-    op.create_index("ix_api_keys_project_key_hash", "api_keys", ["project_id", "key_hash"], unique=True)
+    op.create_index(
+        "ix_api_keys_project_key_hash",
+        "api_keys",
+        ["project_id", "key_hash"],
+        unique=True,
+    )
     op.create_table(
         "traces",
         sa.Column("id", sa.UUID(), nullable=False),
@@ -73,7 +88,12 @@ def upgrade() -> None:
         sa.ForeignKeyConstraint(["project_id"], ["projects.id"], ondelete="CASCADE"),
         sa.PrimaryKeyConstraint("id"),
     )
-    op.create_index("ix_traces_project_external", "traces", ["project_id", "external_id"], unique=True)
+    op.create_index(
+        "ix_traces_project_external",
+        "traces",
+        ["project_id", "external_id"],
+        unique=True,
+    )
     op.create_table(
         "spans",
         sa.Column("id", sa.UUID(), nullable=False),

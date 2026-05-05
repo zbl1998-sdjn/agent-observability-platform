@@ -53,7 +53,9 @@ class ApiKey(TimestampMixin, Base):
 
 class Trace(TimestampMixin, Base):
     __tablename__ = "traces"
-    __table_args__ = (Index("ix_traces_project_external", "project_id", "external_id", unique=True),)
+    __table_args__ = (
+        Index("ix_traces_project_external", "project_id", "external_id", unique=True),
+    )
 
     id: Mapped[str] = mapped_column(UUID(as_uuid=False), primary_key=True, default=new_uuid)
     project_id: Mapped[str] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"))

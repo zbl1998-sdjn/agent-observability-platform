@@ -4,8 +4,8 @@ from alembic import context
 from sqlalchemy import engine_from_config, pool
 
 from agentops_api.core.config import get_settings
-from agentops_api.db.base import Base
 from agentops_api.db import models  # noqa: F401
+from agentops_api.db.base import Base
 
 config = context.config
 

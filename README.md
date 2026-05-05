@@ -9,7 +9,7 @@ Copy-Item .env.example .env
 docker compose up -d postgres
 uv run --project services/api alembic -c services/api/alembic.ini upgrade head
 uv sync --project services/api
-uv run --project services/api pytest
+uv run --project services/api pytest services/api/tests
 pnpm install
 pnpm verify
 ```

@@ -25,8 +25,8 @@ The local Postgres container maps to host port `55432` to avoid conflicts with a
 ## Verify
 
 ```powershell
-uv run --project services/api pytest
-uv run --project sdks/python pytest
+uv run --project services/api pytest services/api/tests
+uv run --project sdks/python pytest sdks/python/tests
 pnpm test
 pnpm typecheck
 pnpm --filter @agentops/web e2e
