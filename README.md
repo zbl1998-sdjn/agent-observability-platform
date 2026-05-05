@@ -7,6 +7,7 @@ MCP Agent evaluation and observability platform with full trace capture, Functio
 ```powershell
 Copy-Item .env.example .env
 docker compose up -d postgres
+uv run --project services/api alembic -c services/api/alembic.ini upgrade head
 uv sync --project services/api
 uv run --project services/api pytest
 pnpm install
@@ -19,3 +20,5 @@ pnpm verify
 - `apps/web`: React + Vite console.
 - `sdks/python`: Python instrumentation SDK.
 - `sdks/ts`: TypeScript protocol client.
+
+The web console runs at `http://127.0.0.1:5173`; the API runs at `http://127.0.0.1:8000`.
