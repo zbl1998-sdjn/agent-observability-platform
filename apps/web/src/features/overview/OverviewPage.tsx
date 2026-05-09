@@ -6,10 +6,16 @@ export function OverviewPage({ onOpenTrace }: { onOpenTrace: (traceId: string) =
   const { t } = useLocale();
   const [metrics, setMetrics] = useState<MetricsSummary | null>(null);
   const [traces, setTraces] = useState<TraceRow[]>([]);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    void getMetricsSummary().then(setMetrics);
-    void getTraces().then((response) => setTraces(response.items));
+    void Promise.all([getMetricsSummary(), getTraces()])
+      .then(([nextMetrics, response]) => {
+        setMetrics(nextMetrics);
+        setTraces(response.items);
+        setError(null);
+      })
+      .catch((loadError: unknown) => setError(messageFromError(loadError)));
   }, []);
 
   return (
@@ -26,6 +32,7 @@ export function OverviewPage({ onOpenTrace }: { onOpenTrace: (traceId: string) =
         <Metric label="Avg latency" value={metrics ? `${metrics.avg_duration_ms}ms` : "-"} />
         <Metric label="Cost" value={metrics ? `$${metrics.total_cost.toFixed(4)}` : "-"} />
       </div>
+      {error && <div className="panel error-state">{error}</div>}
       <section className="panel">
         <div className="panel-header">
           <h2>Recent failures</h2>
@@ -37,10 +44,15 @@ export function OverviewPage({ onOpenTrace }: { onOpenTrace: (traceId: string) =
               <strong>{trace.error_reason}</strong>
             </button>
           ))}
+          {traces.length === 0 && <div className="empty-state">{t("common.empty")}</div>}
         </div>
       </section>
     </div>
   );
+}
+
+function messageFromError(error: unknown): string {
+  return error instanceof Error ? error.message : "API request failed";
 }
 
 function Metric({ label, value, tone }: { label: string; value: string | number; tone?: "danger" }) {

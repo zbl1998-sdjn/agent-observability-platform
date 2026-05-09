@@ -5,12 +5,19 @@ import { useLocale } from "../../i18n/useLocale";
 export function EvaluationReportPage() {
   const { t } = useLocale();
   const [report, setReport] = useState<EvalReport | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    void getEvalReport().then(setReport);
+    void getEvalReport()
+      .then((nextReport) => {
+        setReport(nextReport);
+        setError(null);
+      })
+      .catch((loadError: unknown) => setError(messageFromError(loadError)));
   }, []);
 
-  if (!report) return <div className="panel loading">Loading evaluation...</div>;
+  if (error) return <div className="panel error-state">{error}</div>;
+  if (!report) return <div className="panel loading">{t("common.loading")}</div>;
 
   return (
     <div className="page-stack">
@@ -82,4 +89,8 @@ export function EvaluationReportPage() {
       </section>
     </div>
   );
+}
+
+function messageFromError(error: unknown): string {
+  return error instanceof Error ? error.message : "API request failed";
 }

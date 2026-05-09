@@ -14,6 +14,22 @@ pnpm install
 pnpm verify
 ```
 
+## One-click Docker Compose
+
+```powershell
+$env:COMPOSE_BAKE="false" # Recommended on Windows paths with non-ASCII characters.
+docker compose -p agentops up --build
+```
+
+The compose stack starts Postgres, runs API migrations before launching FastAPI, starts the web
+console, and keeps a worker online for durable eval jobs and trace retention cleanup.
+The web console is available at `http://127.0.0.1:5173` and calls the API at
+`http://127.0.0.1:8000`. Project API keys are not bundled into the browser build; use a backend
+session/proxy for real deployments, or set `VITE_DEV_API_KEY` only for local throwaway testing.
+
+The initial migration seeds a development team, project, and hashed API key for local use. The
+matching local key is `dev_project_key`; the database stores only its peppered HMAC hash.
+
 ## Apps
 
 - `services/api`: FastAPI backend.

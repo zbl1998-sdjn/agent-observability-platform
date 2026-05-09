@@ -11,7 +11,7 @@ describe("EvaluationReportPage", () => {
       </LocaleProvider>,
     );
 
-    expect(await screen.findByText("eval_run_demo_001")).toBeInTheDocument();
+    expect(await screen.findByText("eval_run_real_001")).toBeInTheDocument();
     expect(screen.getByText("tool_selection")).toBeInTheDocument();
     expect(screen.getByText("trace_demo_001")).toBeInTheDocument();
   });

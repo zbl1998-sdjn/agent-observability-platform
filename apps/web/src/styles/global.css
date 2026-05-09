@@ -101,6 +101,8 @@ td small {
 .nav-item,
 .soft-button,
 .filter-strip button,
+.filter-strip input,
+.filter-strip select,
 .segmented button {
   border: 1px solid transparent;
   border-radius: 7px;
@@ -167,7 +169,10 @@ td small {
 }
 
 .soft-button,
-.filter-strip button {
+.filter-strip button,
+.filter-strip input,
+.filter-strip select,
+.secondary-action {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -175,6 +180,12 @@ td small {
   padding: 0 11px;
   border-color: var(--border);
   background: var(--surface);
+}
+
+.filter-strip input,
+.filter-strip select {
+  min-width: 128px;
+  outline: 0;
 }
 
 .segmented {
@@ -358,6 +369,24 @@ tr:hover td {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.error-state {
+  border-color: #fecdca;
+  color: var(--danger);
+  background: #fffbfa;
+}
+
+.empty-state,
+.loading {
+  padding: 18px;
+  color: var(--muted);
+}
+
+.secondary-action {
+  margin: 14px;
+  color: var(--accent-strong);
+  cursor: pointer;
 }
 
 .detail-grid {

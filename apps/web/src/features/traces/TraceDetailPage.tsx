@@ -7,12 +7,19 @@ import { TraceInspector } from "./TraceInspector";
 export function TraceDetailPage({ traceId }: { traceId: string }) {
   const { t } = useLocale();
   const [detail, setDetail] = useState<TraceDetail | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    void getTraceDetail(traceId).then(setDetail);
+    void getTraceDetail(traceId)
+      .then((nextDetail) => {
+        setDetail(nextDetail);
+        setError(null);
+      })
+      .catch((loadError: unknown) => setError(messageFromError(loadError)));
   }, [traceId]);
 
-  if (!detail) return <div className="panel loading">Loading trace...</div>;
+  if (error) return <div className="panel error-state">{error}</div>;
+  if (!detail) return <div className="panel loading">{t("common.loading")}</div>;
 
   return (
     <div className="page-stack">
@@ -36,4 +43,8 @@ export function TraceDetailPage({ traceId }: { traceId: string }) {
       </div>
     </div>
   );
+}
+
+function messageFromError(error: unknown): string {
+  return error instanceof Error ? error.message : "API request failed";
 }
