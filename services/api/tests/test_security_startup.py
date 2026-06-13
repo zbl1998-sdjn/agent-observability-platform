@@ -3,6 +3,8 @@ import pytest
 from agentops_api.core.config import get_settings
 from agentops_api.main import create_app
 
+pytestmark = pytest.mark.no_db
+
 
 def test_production_startup_rejects_disabled_redaction(monkeypatch) -> None:
     monkeypatch.setenv("DEPLOYMENT_ENVIRONMENT", "production")
