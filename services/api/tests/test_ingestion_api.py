@@ -8,6 +8,8 @@ from agentops_api.db.models import AuditLog
 from agentops_api.db.session import SessionLocal
 from agentops_api.main import create_app
 
+REDACTION_API_KEY_FIXTURE = "ak_live_" + "dummy_redaction_key"
+
 
 def test_trace_batch_requires_api_key() -> None:
     client = TestClient(create_app())
@@ -268,11 +270,13 @@ def test_trace_batch_redacts_sensitive_payload_data() -> None:
                     "name": "model call",
                     "started_at": now,
                     "input": {
-                        "messages": [{"content": "email alice@example.com"}],
+                        "messages": [
+                            {"content": f"email alice@example.com key {REDACTION_API_KEY_FIXTURE}"}
+                        ],
                         "password": "super-secret",
                     },
                     "output": {"authorization": "Bearer token-123"},
-                    "attributes": {"api_key": "ak_live_secret123456"},
+                    "attributes": {"api_key": REDACTION_API_KEY_FIXTURE},
                 }
             ],
             "tool_calls": [
@@ -301,7 +305,7 @@ def test_trace_batch_redacts_sensitive_payload_data() -> None:
     detail = client.get("/v1/traces/trace_redaction", headers=AUTH_HEADERS).json()
     span = detail["spans"][0]
     assert span["input"]["password"] == "[REDACTED]"
-    assert span["input"]["messages"][0]["content"] == "email [REDACTED]"
+    assert span["input"]["messages"][0]["content"] == "email [REDACTED] key [REDACTED]"
     assert span["output"]["authorization"] == "[REDACTED]"
     assert span["attributes"]["api_key"] == "[REDACTED]"
     assert detail["tool_calls"][0]["arguments"]["token"] == "[REDACTED]"

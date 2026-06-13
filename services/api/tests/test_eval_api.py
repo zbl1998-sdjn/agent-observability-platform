@@ -13,6 +13,9 @@ from agentops_api.db.session import SessionLocal
 from agentops_api.main import create_app
 from agentops_api.services.eval_queue import EvalQueueService
 
+JUDGE_TEST_API_KEY = "dummy_judge_api_key"
+JUDGE_SECRET_REFS_JSON = json.dumps({"judge-main": {"api_key": JUDGE_TEST_API_KEY}})
+
 
 def test_eval_dataset_crud_case_and_export_flow() -> None:
     client = TestClient(create_app())
@@ -365,10 +368,7 @@ def test_eval_run_uses_llm_judge_secret_ref_and_pinned_egress(monkeypatch) -> No
     client = TestClient(create_app())
     dataset_id = _create_dataset_with_case(client, expected_tools=[])
     monkeypatch.setenv("EVAL_HTTP_TARGET_ALLOWLIST", "judge.example.com")
-    monkeypatch.setenv(
-        "EVAL_JUDGE_SECRET_REFS_JSON",
-        '{"judge-main":{"api_key":"sk_live_secret_judge_key"}}',
-    )
+    monkeypatch.setenv("EVAL_JUDGE_SECRET_REFS_JSON", JUDGE_SECRET_REFS_JSON)
     get_settings.cache_clear()
     original_getaddrinfo = socket.getaddrinfo
     judge_requests = []
@@ -425,14 +425,14 @@ def test_eval_run_uses_llm_judge_secret_ref_and_pinned_egress(monkeypatch) -> No
     assert "judge_response" not in result
     assert judge_requests[0]["url"] == "http://93.184.216.34/v1/chat/completions"
     assert judge_requests[0]["headers"]["host"] == "judge.example.com"
-    assert judge_requests[0]["headers"]["authorization"] == "Bearer sk_live_secret_judge_key"
+    assert judge_requests[0]["headers"]["authorization"] == f"Bearer {JUDGE_TEST_API_KEY}"
     with SessionLocal() as session:
         job = session.scalars(select(EvalJob)).first()
         stored_result = session.scalars(select(EvalResult)).first()
         assert job is not None
         assert stored_result is not None
-        assert "sk_live_secret_judge_key" not in json.dumps(job.job_payload)
-        assert "sk_live_secret_judge_key" not in json.dumps(stored_result.judge_response)
+        assert JUDGE_TEST_API_KEY not in json.dumps(job.job_payload)
+        assert JUDGE_TEST_API_KEY not in json.dumps(stored_result.judge_response)
         assert stored_result.judge_prompt.startswith("[redacted] sha256=")
         assert stored_result.judge_response["stored"] is False
     get_settings.cache_clear()
@@ -441,10 +441,7 @@ def test_eval_run_uses_llm_judge_secret_ref_and_pinned_egress(monkeypatch) -> No
 def test_eval_run_does_not_return_raw_output_or_judge_artifacts(monkeypatch) -> None:
     client = TestClient(create_app())
     dataset_id = _create_dataset_with_case(client, expected_tools=[])
-    monkeypatch.setenv(
-        "EVAL_JUDGE_SECRET_REFS_JSON",
-        '{"judge-main":{"api_key":"sk_live_secret_judge_key"}}',
-    )
+    monkeypatch.setenv("EVAL_JUDGE_SECRET_REFS_JSON", JUDGE_SECRET_REFS_JSON)
     get_settings.cache_clear()
 
     def fake_send(request, follow_redirects=False):

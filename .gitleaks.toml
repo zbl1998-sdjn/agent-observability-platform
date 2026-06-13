@@ -9,10 +9,3 @@ regexTarget = "line"
 regexes = [
   '''DEV_API_KEY_(?:HASH|HMAC|SHA256)\s*=\s*"[a-f0-9]{64}"''',
 ]
-
-[[allowlists]]
-description = "Synthetic redaction test fixture used to verify sensitive field masking."
-regexTarget = "line"
-regexes = [
-  '''"api_key"\s*:\s*"ak_live_secret123456"''',
-]
