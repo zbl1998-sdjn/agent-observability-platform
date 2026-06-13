@@ -5,10 +5,12 @@ Revises: 0001_initial_schema
 Create Date: 2026-05-06 02:20:00.000000
 """
 
+import json
 from collections.abc import Sequence
 
 import sqlalchemy as sa
 from alembic import op
+from sqlalchemy.dialects import postgresql
 
 revision: str = "0002_api_key_and_trace_indexes"
 down_revision: str | Sequence[str] | None = "0001_initial_schema"
@@ -19,6 +21,37 @@ DEV_TEAM_ID = "00000000-0000-4000-8000-000000000001"
 DEV_PROJECT_ID = "00000000-0000-4000-8000-000000000002"
 DEV_API_KEY_ID = "00000000-0000-4000-8000-000000000003"
 DEV_API_KEY_HASH = "d43e72a2087e647fbf8908bcea0e6c993cc3c64762f2dc046f089c139d939013"
+DEV_API_KEY_SCOPES = json.dumps({"traces:read": True, "traces:write": True, "evals:read": True})
+
+
+def _teams_table() -> sa.TableClause:
+    return sa.table(
+        "teams",
+        sa.column("id", postgresql.UUID(as_uuid=False)),
+        sa.column("name", sa.String()),
+    )
+
+
+def _projects_table() -> sa.TableClause:
+    return sa.table(
+        "projects",
+        sa.column("id", postgresql.UUID(as_uuid=False)),
+        sa.column("team_id", postgresql.UUID(as_uuid=False)),
+        sa.column("name", sa.String()),
+        sa.column("slug", sa.String()),
+    )
+
+
+def _api_keys_table() -> sa.TableClause:
+    return sa.table(
+        "api_keys",
+        sa.column("id", postgresql.UUID(as_uuid=False)),
+        sa.column("project_id", postgresql.UUID(as_uuid=False)),
+        sa.column("name", sa.String()),
+        sa.column("key_hash", sa.String()),
+        sa.column("key_prefix", sa.String()),
+        sa.column("scopes", postgresql.JSONB()),
+    )
 
 
 def upgrade() -> None:
@@ -37,40 +70,45 @@ def upgrade() -> None:
         "traces",
         ["project_id", "session_id", "started_at"],
     )
+    teams = _teams_table()
+    projects = _projects_table()
+    api_keys = _api_keys_table()
     op.execute(
-        f"""
-        INSERT INTO teams (id, name)
-        VALUES ('{DEV_TEAM_ID}'::uuid, 'Development Team')
-        ON CONFLICT (id) DO NOTHING
-        """
+        postgresql.insert(teams)
+        .values(id=op.inline_literal(DEV_TEAM_ID), name=op.inline_literal("Development Team"))
+        .on_conflict_do_nothing(index_elements=[teams.c.id])
     )
     op.execute(
-        f"""
-        INSERT INTO projects (id, team_id, name, slug)
-        VALUES ('{DEV_PROJECT_ID}'::uuid, '{DEV_TEAM_ID}'::uuid, 'Development Project', 'dev')
-        ON CONFLICT (id) DO NOTHING
-        """
-    )
-    op.execute(
-        f"""
-        INSERT INTO api_keys (id, project_id, name, key_hash, key_prefix, scopes)
-        VALUES (
-            '{DEV_API_KEY_ID}'::uuid,
-            '{DEV_PROJECT_ID}'::uuid,
-            'Development key',
-            '{DEV_API_KEY_HASH}',
-            'dev_project',
-            '{{"traces:read": true, "traces:write": true, "evals:read": true}}'::jsonb
+        postgresql.insert(projects)
+        .values(
+            id=op.inline_literal(DEV_PROJECT_ID),
+            team_id=op.inline_literal(DEV_TEAM_ID),
+            name=op.inline_literal("Development Project"),
+            slug=op.inline_literal("dev"),
         )
-        ON CONFLICT (id) DO NOTHING
-        """
+        .on_conflict_do_nothing(index_elements=[projects.c.id])
+    )
+    op.execute(
+        postgresql.insert(api_keys)
+        .values(
+            id=op.inline_literal(DEV_API_KEY_ID),
+            project_id=op.inline_literal(DEV_PROJECT_ID),
+            name=op.inline_literal("Development key"),
+            key_hash=op.inline_literal(DEV_API_KEY_HASH),
+            key_prefix=op.inline_literal("dev_project"),
+            scopes=sa.cast(op.inline_literal(DEV_API_KEY_SCOPES), postgresql.JSONB()),
+        )
+        .on_conflict_do_nothing(index_elements=[api_keys.c.id])
     )
 
 
 def downgrade() -> None:
-    op.execute(f"DELETE FROM api_keys WHERE id = '{DEV_API_KEY_ID}'::uuid")
-    op.execute(f"DELETE FROM projects WHERE id = '{DEV_PROJECT_ID}'::uuid")
-    op.execute(f"DELETE FROM teams WHERE id = '{DEV_TEAM_ID}'::uuid")
+    api_keys = _api_keys_table()
+    projects = _projects_table()
+    teams = _teams_table()
+    op.execute(api_keys.delete().where(api_keys.c.id == op.inline_literal(DEV_API_KEY_ID)))
+    op.execute(projects.delete().where(projects.c.id == op.inline_literal(DEV_PROJECT_ID)))
+    op.execute(teams.delete().where(teams.c.id == op.inline_literal(DEV_TEAM_ID)))
     op.drop_index("ix_traces_project_session_started", table_name="traces")
     op.drop_index("ix_traces_project_status_started", table_name="traces")
     op.drop_index("ix_traces_project_started", table_name="traces")
