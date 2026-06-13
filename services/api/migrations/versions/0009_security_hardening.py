@@ -21,13 +21,20 @@ DEV_API_KEY_HMAC = "cd0326d3889293072c0902c335924f60241aa032ae2e4cc049815cb01d5c
 DEV_API_KEY_SHA256 = "d43e72a2087e647fbf8908bcea0e6c993cc3c64762f2dc046f089c139d939013"
 
 
+def _api_keys_table() -> sa.TableClause:
+    return sa.table(
+        "api_keys",
+        sa.column("id", postgresql.UUID(as_uuid=False)),
+        sa.column("key_hash", sa.String()),
+    )
+
+
 def upgrade() -> None:
+    api_keys = _api_keys_table()
     op.execute(
-        f"""
-        UPDATE api_keys
-        SET key_hash = '{DEV_API_KEY_HMAC}'
-        WHERE id = '{DEV_API_KEY_ID}'::uuid
-        """
+        api_keys.update()
+        .where(api_keys.c.id == op.inline_literal(DEV_API_KEY_ID))
+        .values(key_hash=op.inline_literal(DEV_API_KEY_HMAC))
     )
     op.create_table(
         "idempotency_records",
@@ -55,10 +62,9 @@ def upgrade() -> None:
 def downgrade() -> None:
     op.drop_index("ix_idempotency_project_endpoint_key", table_name="idempotency_records")
     op.drop_table("idempotency_records")
+    api_keys = _api_keys_table()
     op.execute(
-        f"""
-        UPDATE api_keys
-        SET key_hash = '{DEV_API_KEY_SHA256}'
-        WHERE id = '{DEV_API_KEY_ID}'::uuid
-        """
+        api_keys.update()
+        .where(api_keys.c.id == op.inline_literal(DEV_API_KEY_ID))
+        .values(key_hash=op.inline_literal(DEV_API_KEY_SHA256))
     )

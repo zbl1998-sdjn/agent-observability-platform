@@ -39,7 +39,11 @@ def reset_settings_cache() -> Generator[None, None, None]:
 
 
 @pytest.fixture(autouse=True)
-def clean_dev_project() -> Generator[None, None, None]:
+def clean_dev_project(request: pytest.FixtureRequest) -> Generator[None, None, None]:
+    if request.node.get_closest_marker("no_db"):
+        yield
+        return
+
     with SessionLocal() as session:
         _ensure_dev_project(session)
         _delete_dev_audit_logs(session)
