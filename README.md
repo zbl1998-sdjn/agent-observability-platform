@@ -6,6 +6,7 @@ MCP Agent evaluation and observability platform with full trace capture, Functio
 
 ```powershell
 Copy-Item .env.example .env
+# Set POSTGRES_PASSWORD plus matching DATABASE_URL and COMPOSE_DATABASE_URL in .env first.
 docker compose -p agentops up -d postgres
 uv run --project services/api alembic -c services/api/alembic.ini upgrade head
 uv sync --project services/api
@@ -18,6 +19,8 @@ pnpm verify
 
 ```powershell
 $env:COMPOSE_BAKE="false" # Recommended on Windows paths with non-ASCII characters.
+Copy-Item .env.example .env
+# Set POSTGRES_PASSWORD, DATABASE_URL, and COMPOSE_DATABASE_URL in .env before starting.
 docker compose -p agentops up --build
 ```
 
@@ -29,6 +32,8 @@ session/proxy for real deployments, or set `VITE_DEV_API_KEY` only for local thr
 
 The initial migration seeds a development team, project, and hashed API key for local use. The
 matching local key is `dev_project_key`; the database stores only its peppered HMAC hash.
+Use a local throwaway database password in `.env`; the compose stack refuses to start when the
+database password or container database URL is not set explicitly.
 
 ## Apps
 

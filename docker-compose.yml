@@ -4,7 +4,7 @@ x-api-common: &api-common
     dockerfile: services/api/Dockerfile
   image: agentops-api:local
   environment:
-    DATABASE_URL: postgresql+psycopg://agentops:agentops@postgres:5432/agentops
+    DATABASE_URL: ${COMPOSE_DATABASE_URL:?Set COMPOSE_DATABASE_URL in .env before running docker compose}
     API_HOST: 0.0.0.0
     API_PORT: 8000
   depends_on:
@@ -15,15 +15,15 @@ services:
   postgres:
     image: postgres:17-alpine
     environment:
-      POSTGRES_USER: agentops
-      POSTGRES_PASSWORD: agentops
-      POSTGRES_DB: agentops
+      POSTGRES_USER: ${POSTGRES_USER:-agentops}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env before running docker compose}
+      POSTGRES_DB: ${POSTGRES_DB:-agentops}
     ports:
-      - "127.0.0.1:55432:5432"
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-55432}:5432"
     volumes:
       - agentops-postgres:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U agentops -d agentops"]
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
       interval: 5s
       timeout: 5s
       retries: 10

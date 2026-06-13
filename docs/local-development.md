@@ -12,6 +12,7 @@
 
 ```powershell
 Copy-Item .env.example .env
+# Set POSTGRES_PASSWORD plus matching DATABASE_URL and COMPOSE_DATABASE_URL in .env first.
 docker compose -p agentops up -d postgres
 uv run --project services/api alembic -c services/api/alembic.ini upgrade head
 uv run --project services/api uvicorn agentops_api.main:app --app-dir services/api/src --host 127.0.0.1 --port 8000
@@ -27,6 +28,12 @@ uv run --project services/api python -m agentops_api.worker
 Open `http://127.0.0.1:5173`.
 
 The local Postgres container maps to host port `55432` to avoid conflicts with a machine-level Postgres service on `5432`.
+Use a local throwaway database password in `.env`, then set `DATABASE_URL` for host-run commands and
+`COMPOSE_DATABASE_URL` for API/worker containers. For example, if `POSTGRES_PASSWORD` is
+`sample-local-db-password`, set `DATABASE_URL` to
+`postgresql+psycopg://agentops:sample-local-db-password@localhost:55432/agentops` and
+`COMPOSE_DATABASE_URL` to
+`postgresql+psycopg://agentops:sample-local-db-password@postgres:5432/agentops`.
 The migration seeds a development project API key. Use `dev_project_key` for SDK/API calls locally;
 only its peppered HMAC hash is stored in Postgres. The web app intentionally does not bundle this
 key by default; set `VITE_DEV_API_KEY=dev_project_key` only for local throwaway browser testing.

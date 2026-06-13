@@ -31,6 +31,13 @@ DEV_API_KEY = "dev_project_key"
 AUTH_HEADERS = {"X-API-Key": DEV_API_KEY}
 
 
+def pytest_configure(config: pytest.Config) -> None:
+    config.addinivalue_line(
+        "markers",
+        "no_db: static tests that do not need the database cleanup fixture",
+    )
+
+
 @pytest.fixture(autouse=True)
 def reset_settings_cache() -> Generator[None, None, None]:
     get_settings.cache_clear()
@@ -39,7 +46,11 @@ def reset_settings_cache() -> Generator[None, None, None]:
 
 
 @pytest.fixture(autouse=True)
-def clean_dev_project() -> Generator[None, None, None]:
+def clean_dev_project(request: pytest.FixtureRequest) -> Generator[None, None, None]:
+    if request.node.get_closest_marker("no_db"):
+        yield
+        return
+
     with SessionLocal() as session:
         _ensure_dev_project(session)
         _delete_dev_audit_logs(session)
